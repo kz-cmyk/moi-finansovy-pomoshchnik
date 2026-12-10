@@ -207,11 +207,33 @@ export default function App() {
     URL.revokeObjectURL(url);
   }
 
-  const inc = items
+  
+  // Начало текущего месяца
+  const now = new Date();
+  const monthStart = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    1
+  );
+
+  // Дата операции без проблем с часовыми поясами
+  const isCurrentMonth = date => {
+    const [year, month] = date.split('-').map(Number);
+    return (
+      year === now.getFullYear() &&
+      month === now.getMonth() + 1
+    );
+  };
+
+  const monthItems = items.filter(x =>
+    isCurrentMonth(x.transaction_date)
+  );
+
+  const inc = monthItems
     .filter(x => x.type === 'income')
     .reduce((a, x) => a + Number(x.amount), 0);
 
-  const out = items
+  const out = monthItems
     .filter(x => x.type === 'expense')
     .reduce((a, x) => a + Number(x.amount), 0);
 
