@@ -415,7 +415,7 @@ export default function App() {
                     type="text"
                     inputMode="numeric"
                     autoComplete="one-time-code"
-                    maxLength="8"
+                    maxLength="6"
                     required
                     value={otp}
                     onChange={e => setOtp(e.target.value.replace(/\s/g, ''))}
