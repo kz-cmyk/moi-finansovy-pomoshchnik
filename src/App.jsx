@@ -5,6 +5,30 @@ import {
   Wallet, Plus, Download, RefreshCw, TrendingUp, TrendingDown
 } from 'lucide-react';
 
+const expenseCategories = [
+  'Продукты и товары',
+  'Транспорт',
+  'Жильё',
+  'Связь',
+  'Здоровье',
+  'Одежда',
+  'Развлечения, искусство',
+  'Образование',
+  'Быт',
+  'Кафе и рестораны',
+  'Перевод',
+  'Подписки',
+  'Прочее'
+];
+
+const incomeCategories = [
+  'Зарплата',
+  'Подарки',
+  'Возвраты и кэшбэк',
+  'Перевод',
+  'Прочее'
+];
+
 const money = n =>
   new Intl.NumberFormat('ru-RU', {
     style: 'currency',
@@ -19,7 +43,7 @@ export default function App() {
   const [form, setForm] = useState({
     type: 'expense',
     amount: '',
-    category: 'Продукты',
+    category: expenseCategories[0],
     description: '',
     transaction_date: new Date().toISOString().slice(0, 10)
   });
@@ -44,7 +68,6 @@ export default function App() {
 
     let active = true;
 
-    // Сначала проверяем, есть ли действующая сессия
     db.auth.getSession().then(({ data, error }) => {
       if (!active) return;
 
@@ -61,7 +84,6 @@ export default function App() {
       }
     });
 
-    // Следим за входом и выходом
     const { data: authListener } = db.auth.onAuthStateChange(
       (event, session) => {
         if (!active) return;
@@ -69,7 +91,6 @@ export default function App() {
         const currentUser = session?.user || null;
         setUser(currentUser);
 
-        // Запрос к базе запускаем после завершения callback Supabase
         queueMicrotask(() => {
           if (!active) return;
 
@@ -194,6 +215,9 @@ export default function App() {
     .filter(x => x.type === 'expense')
     .reduce((a, x) => a + Number(x.amount), 0);
 
+  const currentCategories =
+    form.type === 'income' ? incomeCategories : expenseCategories;
+
   return (
     <main>
       <header>
@@ -251,14 +275,22 @@ export default function App() {
             <button
               type="button"
               className={form.type === 'expense' ? 'sel' : ''}
-              onClick={() => setForm({ ...form, type: 'expense' })}
+              onClick={() => setForm({
+                ...form,
+                type: 'expense',
+                category: expenseCategories[0]
+              })}
             >
               Расход
             </button>
             <button
               type="button"
               className={form.type === 'income' ? 'sel' : ''}
-              onClick={() => setForm({ ...form, type: 'income' })}
+              onClick={() => setForm({
+                ...form,
+                type: 'income',
+                category: incomeCategories[0]
+              })}
             >
               Доход
             </button>
@@ -284,10 +316,9 @@ export default function App() {
                 value={form.category}
                 onChange={e => setForm({ ...form, category: e.target.value })}
               >
-                {(form.type === 'income'
-                  ? ['Зарплата', 'Подработка', 'Подарки', 'Другое']
-                  : ['Продукты', 'Транспорт', 'Жильё', 'Здоровье', 'Кафе', 'Покупки', 'Подписки', 'Другое']
-                ).map(x => <option key={x}>{x}</option>)}
+                {currentCategories.map(x => (
+                  <option key={x} value={x}>{x}</option>
+                ))}
               </select>
             </label>
 
